@@ -1,0 +1,28 @@
+version: '3.8'
+services:
+  # Database Service
+  db:
+    image: postgres:15
+    container_name: postgres_db
+    environment:
+      POSTGRES_DB: wallet_db
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+
+  # Java Application Service
+  app:
+    build: .
+    container_name: wallet_app
+    ports:
+      - "8080:8080"
+    environment:
+      # This allows you to change settings without rebuilding the container
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/wallet_db
+      SPRING_DATASOURCE_USERNAME: user
+      SPRING_DATASOURCE_PASSWORD: password
+      # Liquibase configuration
+      SPRING_LIQUIBASE_CHANGE_LOG: classpath:db/changelog/db.changelog-master.xml
+    depends_on:
+      - db
